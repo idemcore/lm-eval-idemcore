@@ -5,7 +5,7 @@ A [lm-evaluation-harness](https://github.com/EleutherAI/lm-evaluation-harness) m
 sends each `generate_until` request to Idemcore and writes the receipt of every request to a JSONL log, with the task name, document id and repeat index,
 so a finished evaluation can be re-checked offline.
 
-> Version 0.1.0. Unit-tested on Python 3.13 with `lm_eval` 0.4.13 and main against a local fake of the API, and smoke-tested live against `https://api.idemcore.net`
+> Version 0.1.1. Unit-tested on Python 3.13 with `lm_eval` 0.4.13 and main against a local fake of the API, and smoke-tested live against `https://api.idemcore.net`
 > on 2026-12-17 (model `qwen3.8-27b-idna`, 5-question smoke task; receipts passed L1 with the bundled keys and L2, and the disclosure check when text was included).
 
 ## Install and use
@@ -14,15 +14,16 @@ so a finished evaluation can be re-checked offline.
 pip install lm-eval-idemcore                     # pulls lm_eval and the idemcore SDK
 export IDEMCORE_API_KEY=...                      # optional: IDEMCORE_BASE_URL (default https://api.idemcore.net)
 
-lm-eval run --model idemcore \
+lm-eval-idemcore run --model idemcore \
     --model_args model=<MODEL_ID>,receipt_log=receipts.jsonl \
     --include_path examples/tasks --tasks idemcore_smoke_qa --log_samples --output_path out/
 
-lm-eval-idemcore receipts.jsonl                  # offline check; exit code 1 if any receipt fails
+lm-eval-idemcore verify receipts.jsonl           # offline check; exit code 1 if any receipt fails
 ```
 
-`<MODEL_ID>` is an id from `GET /v1/models` for your key. The backend is found through the `lm_eval.models` entry point
-(lm-eval's plugin mechanism, see its `docs/plugins.md`); without installing you can also pass `--plugins lm_eval_idemcore.model`.
+`<MODEL_ID>` is an id from `GET /v1/models` for your key. `lm-eval-idemcore run` registers the backend and then hands all remaining arguments to lm-eval's own `lm-eval run`,
+so it works with every lm-eval release. On lm-eval versions that load plugins from entry points (this package declares one in the `lm_eval.models` group, see lm-eval's `docs/plugins.md`;
+checked against lm-eval main, not in the 0.4.13 release) you can also call `lm-eval run --model idemcore ...` directly, or pass `--plugins lm_eval_idemcore.model`.
 Add `--apply_chat_template` (and `--fewshot_as_multiturn`) for chat-style few-shot prompts; without it, each prompt is sent as one user message because the API is chat-only.
 
 ### Model args
@@ -45,7 +46,7 @@ One JSON object per line (`idemcore-eval-receipts/v1`, this package's own contai
 `receipt` exactly as the API returned it, `model`, `usage`, and `harness` (the `until` strings and whether the harness cut the answer). With `include_text=true` it also has `disclosure` (prompt messages, salt, output token ids, answer text) and the returned text. **By default no prompt or answer text is written.**
 The receipt commits to the model's **full** answer; lm-eval's `until` stop strings are applied client-side afterwards, which for greedy decoding gives the same text as stopping there.
 
-`lm-eval-idemcore receipts.jsonl` runs, with the public SDK's verifier:
+`lm-eval-idemcore verify receipts.jsonl` runs, with the public SDK's verifier:
 
 * **L1** – receipt format and Ed25519 signature against the public keys bundled with the SDK (or `--keys-file` with the JWKS from `GET /v1/keys`);
 * **disclosure** (only for logs written with `include_text=true`) – stored prompt, output token ids and answer text against the salted commitments in the receipt;

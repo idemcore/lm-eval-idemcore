@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "lm-eval-idemcore"
-version = "0.1.0"
+version = "0.1.1"
 description = "lm-evaluation-harness model backend for the Idemcore API: greedy generation with a signed, verifiable receipt for every request."
 readme = "README.md"
 requires-python = ">=3.10"
@@ -31,7 +31,7 @@ Repository = "https://github.com/idemcore/lm-eval-idemcore"
 Issues = "https://github.com/idemcore/lm-eval-idemcore/issues"
 
 [project.scripts]
-lm-eval-idemcore = "lm_eval_idemcore.receipts:main"
+lm-eval-idemcore = "lm_eval_idemcore.cli:main"
 
 # lm-eval resolves `--model idemcore` through this entry-point group (see lm-eval docs/plugins.md)
 [project.entry-points."lm_eval.models"]
