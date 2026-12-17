@@ -1,0 +1,27 @@
+# A five-question smoke test for the Idemcore backend (generate_until, exact match). It checks the plumbing and
+# produces receipts; it is not a benchmark.
+#
+#   lm-eval run --model idemcore --model_args model=<MODEL_ID>,receipt_log=receipts.jsonl \
+#       --include_path examples/tasks --tasks idemcore_smoke_qa --log_samples --output_path out/
+task: idemcore_smoke_qa
+dataset_path: json
+dataset_kwargs:
+  data_files:
+    test: smoke_qa.jsonl
+output_type: generate_until
+test_split: test
+doc_to_text: "Answer with one word and no punctuation.\nQuestion: {{question}}\nAnswer:"
+doc_to_target: "{{answer}}"
+generation_kwargs:
+  until: ["\n"]
+  do_sample: false
+  temperature: 0
+  max_gen_toks: 16
+metric_list:
+  - metric: exact_match
+    aggregation: mean
+    higher_is_better: true
+    ignore_case: true
+    ignore_punctuation: true
+metadata:
+  version: 1.0

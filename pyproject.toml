@@ -1,0 +1,51 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "lm-eval-idemcore"
+version = "0.1.0"
+description = "lm-evaluation-harness model backend for the Idemcore API: greedy generation with a signed, verifiable receipt for every request."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "Apache-2.0"
+authors = [{ name = "Don Wick", email = "dev@idemcore.net" }]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Programming Language :: Python :: 3",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+keywords = ["lm-eval", "lm-evaluation-harness", "evaluation", "reproducibility", "idemcore", "receipts"]
+dependencies = [
+  "lm_eval>=0.4.13",
+  "idemcore>=0.5.0,<0.6",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[project.urls]
+Homepage = "https://idemcore.net"
+Documentation = "https://idemcore.net/docs"
+Repository = "https://github.com/idemcore/lm-eval-idemcore"
+Issues = "https://github.com/idemcore/lm-eval-idemcore/issues"
+
+[project.scripts]
+lm-eval-idemcore = "lm_eval_idemcore.receipts:main"
+
+# lm-eval resolves `--model idemcore` through this entry-point group (see lm-eval docs/plugins.md)
+[project.entry-points."lm_eval.models"]
+idemcore = "lm_eval_idemcore.model:IdemcoreLM"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+lm_eval_idemcore = ["py.typed"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src", "tests"]
